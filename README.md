@@ -4,7 +4,7 @@ Aplicación web que permite registrar, consultar, buscar y ordenar personas. Imp
 
 ## Demo online
 
-Pendiente de despliegue.
+[Acceder a la aplicación](https://directorio-personas-production.up.railway.app)
 
 ## Características
 
@@ -32,7 +32,7 @@ Se optó por una arquitectura de tres capas en el backend, complementada por las
 El frontend utiliza JavaScript modular, separando la comunicación con la API, las validaciones, la presentación y la coordinación de eventos.
 
 ```text
-redemc-prueba-tecnica/
+directorio-personas/
 ├── backend/
 │   ├── Controllers/     # Controladores HTTP
 │   ├── Services/        # Lógica de negocio
@@ -104,8 +104,8 @@ No es necesario instalar PHP, Apache ni MySQL localmente.
 Abrir una terminal y ejecutar:
 
 ```bash
-git clone URL_DEL_REPOSITORIO
-cd redemc-prueba-tecnica
+git clone https://github.com/Rodrigo-Silva-Romero/directorio-personas.git
+cd directorio-personas
 ```
 
 ### 2. Iniciar la aplicación
@@ -145,19 +145,39 @@ El entorno de producción utiliza dos servicios dentro de un mismo proyecto de R
 - Aplicación PHP con Apache, construida mediante el Dockerfile.
 - Base de datos MySQL.
 
-Las siguientes variables de entorno deben configurarse en la sección **Variables** del servicio de la aplicación en Railway:
+### 1. Crear el servicio MySQL
 
-| Variable | Descripción |
+Crear un proyecto en Railway y agregar un servicio MySQL. Desde la pestaña **Console** de ese servicio, conectarse a la base de datos:
+
+```bash
+mysql -u root -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"
+```
+
+Ejecutar el contenido de `database/schema.sql` para inicializar la estructura de la base de datos.
+
+### 2. Agregar la aplicación
+
+Dentro del mismo proyecto, agregar el repositorio de GitHub y seleccionar la rama `main`. Railway detecta el Dockerfile y construye la imagen de la aplicación.
+
+### 3. Configurar las variables de entorno
+
+En la sección **Variables** del servicio de la aplicación, agregar las siguientes referencias al servicio MySQL:
+
+| Variable | Referencia |
 |---|---|
-| DB_HOST | Host de MySQL |
-| DB_PORT | Puerto de MySQL |
-| DB_NAME | Nombre de la base de datos |
-| DB_USER | Usuario de MySQL |
-| DB_PASSWORD | Contraseña de MySQL |
+| `DB_HOST` | `${{MySQL.MYSQLHOST}}` |
+| `DB_PORT` | `${{MySQL.MYSQLPORT}}` |
+| `DB_NAME` | `${{MySQL.MYSQLDATABASE}}` |
+| `DB_USER` | `${{MySQL.MYSQLUSER}}` |
+| `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
 
-Los valores se obtienen del servicio MySQL de Railway.
+Estas referencias permiten utilizar las credenciales del servicio MySQL sin incluirlas en el repositorio.
 
-La estructura de la base de datos se inicializa ejecutando el script `database/schema.sql`.
+### 4. Desplegar y generar el dominio público
+
+Aplicar los cambios mediante **Deploy**. Una vez iniciado el servicio de la aplicación, acceder a **Settings → Networking → Public Networking → Generate Domain** y utilizar el puerto interno 80 de Apache.
+
+Los despliegues automáticos están habilitados para los cambios enviados a la rama `main` de GitHub.
 
 ## Seguridad
 
